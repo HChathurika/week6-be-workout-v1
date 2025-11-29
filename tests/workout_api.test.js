@@ -31,41 +31,35 @@ beforeEach(async () => {
 });
 
 describe("when there is initially some notes saved", () => {
-  test("all workouts are returned", async () => {
-    console.log("entered test");
+  it("should return all workouts", async () => {
     const response = await api.get("/api/workouts");
-
     expect(response.body).toHaveLength(initialWorkouts.length);
   });
 
-  test("a specific workout is within the returned workouts", async () => {
-    console.log("entered test");
+  it("should contain a specific workout in the returned list", async () => {
     const response = await api.get("/api/workouts");
-
     const contents = response.body.map((r) => r.title);
     expect(contents).toContain("test workout 2");
   });
 
-  test("Workouts are returned as json", async () => {
-    console.log("entered test");
+  it("should return workouts as json", async () => {
     await api
       .get("/api/workouts")
       .expect(200)
       .expect("Content-Type", /application\/json/);
   });
 
-  test("New workout added successfully", async () => {
-    console.log("entered test");
+  it("should add a new workout successfully", async () => {
     const newWorkout = {
       title: "test workout x",
       reps: 19,
       load: 109,
     };
+
     await api.post("/api/workouts").send(newWorkout).expect(201);
   });
 
-  test("a valid workout can be added", async () => {
-    console.log("entered test");
+  it("should add a valid workout", async () => {
     const newWorkout = {
       title: "Situps",
       reps: 25,
@@ -79,15 +73,13 @@ describe("when there is initially some notes saved", () => {
       .expect("Content-Type", /application\/json/);
 
     const response = await api.get("/api/workouts");
-
     const contents = response.body.map((r) => r.title);
 
     expect(response.body).toHaveLength(initialWorkouts.length + 1);
     expect(contents).toContain("Situps");
   });
 
-  test("workout without title is not added", async () => {
-    console.log("entered test");
+  it("should not add a workout without a title", async () => {
     const newWorkout = {
       reps: 23,
     };
@@ -95,13 +87,12 @@ describe("when there is initially some notes saved", () => {
     await api.post("/api/workouts").send(newWorkout).expect(400);
 
     const response = await api.get("/api/workouts");
-
     expect(response.body).toHaveLength(initialWorkouts.length);
   });
 });
 
 describe("deletion of a workout", () => {
-  test("succeeds with status code 204 if id is valid", async () => {
+  it("should succeed with status code 204 when id is valid", async () => {
     const workoutsAtStart = await workoutsInDb();
     const workoutToDelete = workoutsAtStart[0];
 
@@ -112,8 +103,6 @@ describe("deletion of a workout", () => {
 
     const contents = workoutsAtEnd.map((r) => r.title);
     expect(contents).not.toContain(workoutToDelete.title);
-
-    // expect(true).toBe(true);
   });
 });
 
